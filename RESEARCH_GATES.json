@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "provenance": "Compiled 14 December 2026 for 0.1.0-candidate from the internal domain review (14 December 2026), the rating-free review record, the claim binding and Section 1 of the paper. The Evidence Press catalogue (https://evidencepress.org/feed.json, checked 14 December 2026) holds one related release (fixed thresholds in finite markets), credited above. It records scrutiny performed, not historical priority.",
+ "provenance": "Compiled 14 December 2026 for 0.1.0-candidate from the internal domain review (14 December 2026), the public record of objections and responses, the claim binding and Section 1 of the paper. The Evidence Press catalogue (https://evidencepress.org/feed.json, checked 14 December 2026) holds one related release (fixed thresholds in finite markets), credited above. It records scrutiny performed, not historical priority.",
  "contributionMap": [
   {
    "claim": "Theorem 1: C < 0.722637, from one sure offer of 0.82221 and 250,000 identical rare competitors with 32 payoff levels and a jackpot (exact integer computation; computed quotient 0.7226367132)",
@@ -87,14 +87,14 @@
   {
    "citation": "G. Giambartolomei, F. Mallmann-Trenn and R. Saona, Prophet inequalities: separating random order from order selection, arXiv:2304.04024 (version 6)",
    "usedFor": "previous upper bound 0.72349 and its one-level instance; limiting ratio 0.7234860 reproduced",
-   "readWhat": "full text v6, Sections 3-4",
+   "readWhat": "complete paper, version 6, Sections 3-4",
    "evidenceLocator": "https://arxiv.org/abs/2304.04024",
    "date": "2026-12-14"
   },
   {
    "citation": "A. Cristi and B. Ziliotto, Prophet inequalities require only a constant number of samples, Mathematical Programming 2026",
    "usedFor": "positioning of the hierarchy (Theorem 5) and the sample-based policy",
-   "readWhat": "full text (arXiv:2311.09141)",
+   "readWhat": "complete paper (arXiv:2311.09141)",
    "evidenceLocator": "https://doi.org/10.1007/s10107-026-02437-y",
    "date": "2026-12-14"
   },
