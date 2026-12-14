@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "A sharper upper bound for prophet secretary and a near-exact value for one sure offer"
+abstract: "Unrefereed research candidate. A seller, recruiter or buyer sees independent offers one at a time in uniformly random order, knows the distribution of each, and must accept or reject each offer on the spot. The prophet secretary constant C is the worst-case ratio between the expected reward of the best such policy and the expected largest offer. Before this work the published bounds were roughly 0.688 ≤ C < 0.7235, the upper bound being 0.72349 of Giambartolomei, Mallmann-Trenn and Saona (arXiv:2304.04024). A finite instance, one guaranteed offer of 0.82221 together with 250,000 identical rare competitors with 32 intermediate payoff levels and a tiny jackpot, on which the optimal policy earns less than 0.722637 of the expected maximum, so C < 0.722637 (Theorem 1; exact integer computation). For one sure offer among individually rare competitors (equivalently, a sure offer and a Poisson stream) the worst-case ratio C_P satisfies 0.72263 ≤ C_P < 0.722637 (Theorem 2). The lower bound comes from an explicit two-state acceptance schedule, a necessary and sufficient test for such schedules (Theorem 3) and a 110-bit interval-arithmetic certificate. It bounds C_P only, not C. A transfer theorem carries such schedules to finite competitors with unequal laws at loss factor (1 − e^−δ)/δ (Theorem 4), and models with k distinguished offers and a Poisson stream approximate C from both sides with error O(log(k+1)/(k+1)) (Theorem 5). For one distinguished offer with an arbitrary law, a policy that first draws one sample of that offer guarantees 0.713 (Theorem 6, Lemma 7), verified with outward-rounded interval arithmetic. Scope: The value of C is open. Theorem 2 concerns one family of instances; its lower bound 0.72263 is a bound on C_P only. Theorem 6 concerns a model with one distinguished offer and a Poisson stream and does not give a lower bound for C. Conjecture 8 (C = C_P ≈ 0.7226354) rests on floating-point evidence only, and the searches in Section 10 are exploratory. The lower bounds assume that identities are seen on arrival; the upper bound holds without them. Assurance: AI-assisted research, internally checked, not peer reviewed and not formalised in a proof assistant. The analytic proofs were checked internally; the computer-assisted parts (exact integers for Theorem 1 and the upper half of Theorem 2, 110-bit and 180-bit ball arithmetic for the lower half, outward-rounded interval arithmetic in C for Theorem 6) are included and replayable."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-14"
+doi: "10.5281/zenodo.25213527"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25213527"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.25213526"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/prophet-secretary-upper-bound"
+url: "https://evidencepress.org/releases/prophet-secretary-upper-bound/"
+license:
+  - CC0-1.0
+  - MIT
+keywords:
+  - "prophet secretary"
+  - "optimal stopping"
+  - "random order"
+  - "prophet inequality"
+  - "online algorithms"
+  - "mechanism design"
+  - "computer-assisted proof"
+  - "interval arithmetic"
+preferred-citation:
+  type: article
+  title: "A sharper upper bound for prophet secretary and a near-exact value for one sure offer"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.25213527"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed"

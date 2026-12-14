@@ -1,0 +1,8 @@
+Design stages (none of them is part of the check):
+1. design2.py  : 52 nodes, 1378 linear programmes, 1272 s. Log: design2.log.
+2. redo_inf.py : redoes the pairs with the node at infinity after correcting the tail condition (an offer at position
+                 infinity never counts). Output: single 0.73145, min pair 0.72006 at node 0.01, overall min pair 0.71901, 85 s.
+3. add_nodes.py: adds nodes 0.002, 0.004, 0.006 with finer LP cells near zero and drops node 0. Output:
+                 node 0.002: single 0.73190, min pair 0.71887; node 0.004: single 0.73179, min pair 0.71890;
+                 node 0.006: single 0.73167, min pair 0.71894; 54 nodes, overall min single 0.72253, min pair 0.71887.
+   Result: design3.npz (nodes, q0, pre, post, tau, AC, val).

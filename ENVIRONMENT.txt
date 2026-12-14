@@ -1,0 +1,21 @@
+Environment
+Certificates for Theorems 1 and 2 (evidence/upper.py, evidence/verify.py, evidence/crosscheck.py): CPython 3.10 or later;
+upper.py uses only integers and the standard library; verify.py and crosscheck.py use python-flint 0.9.0 (Arb ball
+arithmetic at 110 and 180 bits). Commands in README.md use uv with CPython 3.12, python-flint 0.9.0 and numpy 2.2.6.
+All three scripts carry the proof in assert statements and refuse python -O.
+Theorem 6 (evidence/onelabel/check3.py, verify3.c, design3.npz): a C compiler (cc -O2 -ffp-contract=off -fno-fast-math),
+numpy, about 1.6 GB of memory and 13 to 19 minutes on one core. Its log records the hashes of the source, the driver
+and the library and the compiler version (Apple clang 21.0.0, numpy 2.2.6, arm64 Darwin for check3_0713.log).
+Diagnostics and searches (evidence/diagnostics/, evidence/search/, evidence/onelabel/spot.py and the LP scripts) use
+numpy, scipy or mpmath and are not part of any proof.
+Paper: pdfLaTeX (TeX Live), three passes of manuscript.tex with -halt-on-error.
+Not formalised: there are no Lean or other proof-assistant files in this release.
+Release replay (14 December 2026, macOS on Apple silicon, one thread): uv 0.10.4 resolving CPython 3.12.11 with
+python-flint 0.9.0 and numpy 2.2.6. upper.py (28 s), verify.py (2 s) and crosscheck.py
+(3 s) reproduced their stored logs byte for byte (REPLAY_RECEIPT.md). onelabel/check3.py was not rerun
+at release; it was run on these exact source bytes before release (hashes in check3_0713.log).
+CI: GitHub runner ubuntu-24.04 with uv 0.10.4, CPython 3.12, python-flint 0.9.0 and numpy 2.2.6. It checks SHA256SUMS;
+runs upper.py, verify.py and crosscheck.py and compares each output with its stored log byte for byte; checks that the
+working tree is unchanged; and checks that the three scripts refuse python -O. These are the quick checks only: CI does
+not run onelabel/check3.py (Theorem 6, about 13 minutes and 1.6 GB). None of the compared outputs contains a timing
+line (check3.py writes elapsed time to standard error). Not a locked container.

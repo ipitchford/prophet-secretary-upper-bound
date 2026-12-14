@@ -1,0 +1,41 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+      FLINT_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PY: "uv run --no-project --python 3.12 --with python-flint==0.9.0 --with numpy==2.2.6 python3 -I"
+      PYO: "uv run --no-project --python 3.12 --with python-flint==0.9.0 --with numpy==2.2.6 python3 -I -O"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.4"
+      - name: Digests
+        run: sha256sum -c SHA256SUMS
+      - name: Quick certificates (Theorems 1 and 2), outputs compared with the stored logs; Theorem 6 (check3.py, about 13 minutes and 1.6 GB) is not run in CI
+        run: |
+          set -euo pipefail
+          cd evidence
+          for f in upper verify crosscheck; do $PY "$f.py" | cmp - "$f.log"; echo "evidence/$f.py matches $f.log"; done
+      - name: The checks rewrote nothing
+        run: git diff --exit-code && test -z "$(git status --porcelain)"
+      - name: Scripts refuse python -O
+        run: |
+          set -uo pipefail
+          cd evidence
+          for f in upper verify crosscheck; do
+            if $PYO "$f.py" > "$RUNNER_TEMP/O-$f.txt" 2>&1; then echo "$f.py ran under -O"; exit 1; fi
+            grep -q "Requires assertions" "$RUNNER_TEMP/O-$f.txt"
+            echo "$f.py refuses python -O"
+          done

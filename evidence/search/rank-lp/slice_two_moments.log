@@ -1,0 +1,7 @@
+e: law ([0.4, 0.42], [0.5, 0.5]): own 0.72288; shared pre-arrival policy over the two-moment slice 0.72288  45s
+a: law ([0.36, 0.44], [0.5, 0.5]): own 0.72387; shared pre-arrival policy over the two-moment slice 0.72264  194s
+c: law ([0.2, 0.6], [0.5, 0.5]): own 0.72811; shared pre-arrival policy over the two-moment slice 0.72353  333s
+j: law ([0.4, 0.42], [0.9, 0.1]): own 0.72263; shared pre-arrival policy over the two-moment slice 0.72263  45s
+i: law ([0.38, 0.4, 0.42], [0.25, 0.5, 0.25]): own 0.72327; shared pre-arrival policy over the two-moment slice 0.72258  181s
+f: law ([0.4, inf], [0.5, 0.5]): own 0.73231; shared pre-arrival policy over the two-moment slice 0.73172  278s
+law ([0.4, inf], [0.9, 0.1]): own value 0.72428; one pre-arrival policy for every law with the same two moments: 0.72417  161s

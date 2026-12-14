@@ -1,0 +1,11 @@
+positions [0.36, 0.44] weights [0.5, 0.5]: 0.723932  (above the single-position minimum by +0.001325)  2s
+positions [0.3, 0.5] weights [0.5, 0.5]: 0.725605  (above the single-position minimum by +0.002998)  5s
+positions [0.2, 0.6] weights [0.5, 0.5]: 0.728147  (above the single-position minimum by +0.005540)  8s
+positions [0.1, 1.0] weights [0.5, 0.5]: 0.732368  (above the single-position minimum by +0.009761)  13s
+positions [0.4, inf] weights [0.9, 0.1]: 0.724327  (above the single-position minimum by +0.001720)  26s
+positions [0.4, inf] weights [0.5, 0.5]: 0.732426  (above the single-position minimum by +0.009819)  39s
+positions [0.4, 0.0] weights [0.9, 0.1]: 0.803059  (above the single-position minimum by +0.080452)  40s
+positions [0.2, 0.4, 0.6] weights [0.333, 0.333, 0.333]: 0.728877  (above the single-position minimum by +0.006270)  45s
+positions [0.3, 0.36, 0.4, 0.44, 0.5] weights [0.2, 0.2, 0.2, 0.2, 0.2]: 0.726038  (above the single-position minimum by +0.003431)  53s
+positions [0.38, 0.4, 0.42] weights [0.25, 0.5, 0.25]: 0.723312  (above the single-position minimum by +0.000705)  57s
+positions [0.4, 0.42] weights [0.5, 0.5]: 0.722948  (above the single-position minimum by +0.000340)  59s

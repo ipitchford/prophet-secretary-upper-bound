@@ -1,0 +1,104 @@
+{
+ "title": "A sharper upper bound for prophet secretary and a near-exact value for one sure offer",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p><strong>Unrefereed research candidate.</strong> A sharper upper bound for prophet secretary and a near-exact value for one sure offer. Two-state schedules for stopping on offers that arrive in random order.</p><p><strong>Context.</strong> A seller, recruiter or buyer sees independent offers one at a time in uniformly random order, knows the distribution of each, and must accept or reject each offer on the spot. The prophet secretary constant C is the worst-case ratio between the expected reward of the best such policy and the expected largest offer. Before this work the published bounds were roughly 0.688 ≤ C &lt; 0.7235, the upper bound being 0.72349 of Giambartolomei, Mallmann-Trenn and Saona (arXiv:2304.04024).</p><p><strong>Results.</strong> (1) A finite instance, one guaranteed offer of 0.82221 together with 250,000 identical rare competitors with 32 intermediate payoff levels and a tiny jackpot, on which the optimal policy earns less than 0.722637 of the expected maximum, so C &lt; 0.722637 (Theorem 1; exact integer computation). (2) For one sure offer among individually rare competitors (equivalently, a sure offer and a Poisson stream) the worst-case ratio C_P satisfies 0.72263 ≤ C_P &lt; 0.722637 (Theorem 2). The lower bound comes from an explicit two-state acceptance schedule, a necessary and sufficient test for such schedules (Theorem 3) and a 110-bit interval-arithmetic certificate. It bounds C_P only, not C. (3) A transfer theorem carries such schedules to finite competitors with unequal laws at loss factor (1 − e^−δ)/δ (Theorem 4), and models with k distinguished offers and a Poisson stream approximate C from both sides with error O(log(k+1)/(k+1)) (Theorem 5). (4) For one distinguished offer with an arbitrary law, a policy that first draws one sample of that offer guarantees 0.713 (Theorem 6, Lemma 7), verified with outward-rounded interval arithmetic.</p><p><strong>Related work.</strong> The finite-instance construction extends the one-level instance of Giambartolomei, Mallmann-Trenn and Saona; the lower bounds for C remain those of the literature (0.6724 of Harb and 0.688 of Chen, Huang, Li and Tang in refereed work, and 0.7005 in a recent preprint). An earlier Evidence Press release treats fixed thresholds in finite markets (doi:10.5281/zenodo.24506643).</p><p><strong>Scope.</strong> The value of C is open. Theorem 2 concerns one family of instances; its lower bound 0.72263 is a bound on C_P only. Theorem 6 concerns a model with one distinguished offer and a Poisson stream and does not give a lower bound for C. Conjecture 8 (C = C_P ≈ 0.7226354) rests on floating-point evidence only, and the searches in Section 10 are exploratory. The lower bounds assume that identities are seen on arrival; the upper bound holds without them.</p><p><strong>Assurance.</strong> AI-assisted research, internally checked, not peer reviewed and not formalised in a proof assistant. The analytic proofs were checked internally; the computer-assisted parts (exact integers for Theorem 1 and the upper half of Theorem 2, 110-bit and 180-bit ball arithmetic for the lower half, outward-rounded interval arithmetic in C for Theorem 6) are included and replayable.</p><p><strong>Author and licences.</strong> Author: Anonymous. Text and data CC0-1.0; original code MIT.</p>",
+ "creators": [
+  {
+   "name": "Anonymous"
+  }
+ ],
+ "access_right": "open",
+ "license": "cc-zero",
+ "version": "0.1.0-candidate",
+ "publication_date": "2026-12-14",
+ "keywords": [
+  "prophet secretary",
+  "optimal stopping",
+  "random order",
+  "prophet inequality",
+  "online algorithms",
+  "mechanism design",
+  "computer-assisted proof",
+  "interval arithmetic"
+ ],
+ "notes": "Text and data CC0-1.0; original code MIT (see LICENSE-TEXT.md and LICENSE).",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/ipitchford/prophet-secretary-upper-bound/tree/v0.1.0-candidate",
+   "relation": "isSupplementTo",
+   "scheme": "url"
+  },
+  {
+   "identifier": "https://evidencepress.org/releases/prophet-secretary-upper-bound/",
+   "relation": "isDocumentedBy",
+   "scheme": "url"
+  },
+  {
+   "identifier": "arXiv:2304.04024",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2611.40741",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "10.1145/3219166.3219182",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1145/3580507.3597687",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/1.9781611978322.42",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/s10107-020-01544-8",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/s10107-026-02437-y",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1145/3580507.3597736",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/15M1029394",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.5281/zenodo.24506643",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/1.9781611978322.37",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1145/3465456.3467598",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/FOCS54457.2022.00023",
+   "relation": "references",
+   "scheme": "doi"
+  }
+ ],
+ "doi": "10.5281/zenodo.25213527"
+}

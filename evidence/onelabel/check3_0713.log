@@ -1,0 +1,4 @@
+design design3.npz sha256 a2590979f244bfdb  verify3.c 9adcdab28ad95849  check3.py 29f2c4892fcda34d  libverify3.so 06fb99a4bf498a97
+built with: cc -O2 -ffp-contract=off -fno-fast-math -shared -fPIC verify3.c -o libverify3.so -lm  [Apple clang version 21.0.0 (clang-2100.4.1.1)]  numpy 2.2.6  arm64 Darwin
+c=713/1000: cells 140, pairs 9870, rank intervals 8800; failing sums 0; slope margin at rank 0 7.9680e-03, smallest margin on later intervals 1.6150e-06, tail 1.1518e-02, smallest A-c -7.1300e-01
+PASS

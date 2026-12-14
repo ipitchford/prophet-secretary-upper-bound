@@ -1,0 +1,500 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,booktabs,microtype,graphicx,tabularx,enumitem}
+\usepackage[margin=26mm,top=24mm,bottom=26mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{rgb}{0.07,0.22,0.36}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={A sharper upper bound for prophet secretary and a near-exact value for one sure offer},pdfauthor={Anonymous}]{hyperref}
+\setlength\parindent{1.3em}
+\setlength\parskip{1.5pt}
+\setlength\emergencystretch{1em}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\smallhead}[1]{\noindent\textbf{#1.}\enspace}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\goal}[1]{\noindent\emph{#1}\par\smallskip}
+\newcommand{\CP}{C_{\mathrm P}}
+\newcommand{\Cmix}[1]{C^{\mathrm{mix}}_{#1}}
+\numberwithin{equation}{section}
+\begin{document}
+\begin{center}
+{\sffamily\bfseries\LARGE\color{ink} A sharper upper bound for prophet secretary\\[3pt] and a near-exact value for one sure offer}\\[8pt]
+{\large Two-state schedules for stopping on offers that arrive in random order}\\[8pt]
+{\small Anonymous \enspace$\cdot$\enspace Research manuscript, computer-assisted \enspace$\cdot$\enspace December 2026}\\[2pt]
+{\small Version 0.1.0-candidate\quad DOI~\href{https://doi.org/10.5281/zenodo.25213527}{10.5281/zenodo.25213527}}
+\end{center}
+
+\begin{abstract}
+A seller, recruiter or buyer sees independent offers one at a time in uniformly random order, knows the distribution of each, and must accept or reject each offer on the spot. How much less can the best such policy earn than someone who sees every offer and takes the largest? Writing $C$ for the worst-case ratio of these two expected values (the \emph{prophet secretary constant}), the best previously published bounds were roughly $0.688\le C<0.7235$. We give a finite instance, one guaranteed offer of $0.82221$ together with $250{,}000$ identical rare competitors, on which the optimal policy earns less than $0.722637$ of the expected maximum, so $C<0.722637$. The proof is an exact integer computation. We then ask how far this kind of example can be pushed. For one sure offer among individually rare competitors (equivalently, a sure offer together with a Poisson stream) the worst-case ratio $\CP$ satisfies $0.72263\le \CP<0.722637$. The lower bound comes from an explicit two-state acceptance schedule, a necessary and sufficient test for such schedules, and a 110-bit interval-arithmetic certificate. A transfer theorem carries the guarantee to finite competitors with an explicit loss. When the special offer has an arbitrary distribution, a policy that first draws one sample of that offer guarantees $0.713$; this bound is verified with outward-rounded interval arithmetic. Finally, models with $k$ distinguished offers and a Poisson stream approximate $C$ from both sides with error $O(\log(k+1)/(k+1))$. The value of $C$ itself remains open; we give numerical evidence, not a proof, that $C=\CP\approx0.7226354$.
+\end{abstract}
+
+\section{The problem, who meets it, and what is new}\label{sec:intro}
+
+\goal{This section states the problem in words, explains why an upper bound is useful, summarises the results, and lists what the paper does not prove.}
+
+\smallhead{The decision problem}
+Suppose you are selling one item. Buyers arrive one at a time; each makes a take-it-or-leave-it offer that you must accept or decline immediately. You know, for each buyer, the probability distribution of what that buyer will offer (from past data, say), and the offers are independent. What you do not control is the order: the buyers arrive in a uniformly random order. The same structure appears when a recruiter interviews candidates whose quality distributions are known, when a platform assigns a single slot to advertisers, or when a firm accepts one of several bids. The benchmark is a \emph{prophet} who sees all offers in advance and takes the largest. Its expected value $D=\E\max_i X_i$ is an upper limit for any policy.
+
+Let $R$ be the expected reward of the best online policy, the one that maximises expected reward given the known distributions. The \emph{prophet secretary problem} of Esfandiari, Hajiaghayi, Liaghat and Monemizadeh \cite{E} asks for the largest constant $C$ such that $R\ge C\,D$ for every finite collection of independent, nonnegative, integrable offers with $D>0$. Throughout, the decision maker sees each offer's identity (which buyer it is) and value on arrival, but not the order of the offers still to come. Because $R$ is the optimum for each instance, $C$ is a property of the problem, not of any particular algorithm.
+
+\smallhead{Why an upper bound matters}
+Lower bounds on $C$ come from algorithms: each new policy that provably earns a fraction $\gamma$ of $D$ on every instance shows $C\ge\gamma$. Upper bounds come from hard instances: one instance on which even the optimal policy earns at most $\gamma D$ shows that no algorithm, however clever, can guarantee more than $\gamma$. For algorithm designers an upper bound says where to stop searching. The current lower bounds are about $0.688$ in refereed work \cite{CHLT} and just above $0.70$ in a recent preprint \cite{Li}; the previous upper bound was $0.72349$ \cite{G}. The interval in which $C$ lies is therefore about $0.02$ to $0.035$ wide (Figure~\ref{fig:bounds}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_bounds.pdf}
+\caption{Bounds on the prophet secretary constant $C$. Lower bounds (circles) come from algorithms; upper bounds (squares) from hard instances. Lower bounds: $1-1/e$ \cite{E}, $0.669$ \cite{CSZ}, $0.6724$ \cite{H}, $0.688$ \cite{CHLT}, and $0.7005$ from a mean-only algorithm in an unrefereed preprint \cite{Li}. Upper bounds: $0.75$ \cite{E}, $0.732$ \cite{CSZ}, $0.7254$ \cite{BC}, $0.7235$ \cite{G}, and $0.722637$ (Theorem~\ref{thm:upper}). The shaded band is the remaining gap. The marked interval $[0.72263,0.722637)$ for the one-sure-offer family $\CP$ (Theorem~\ref{thm:bracket}) is narrower than the marker at this scale.}
+\label{fig:bounds}
+\end{figure}
+
+\smallhead{The result in words}
+The hard instance has a simple shape: one offer is guaranteed at a known price, and there are very many independent competitors, each of which is almost always worthless but occasionally pays one of a range of better amounts, or very rarely a jackpot. The difficulty for the decision maker is the guaranteed offer. If it arrives early, accepting it gives up the chance of something better; rejecting it means the rest of the search must make up for a lost safety net. The decision maker therefore operates in two different states, before the sure offer arrives and after rejecting it, and the best policy for each state is different.
+
+Our first result (Theorem~\ref{thm:upper}) is that this family with $32$ intermediate payoff levels gives $C<0.722637$, improving the bound $0.72349$ of Giambartolomei, Mallmann-Trenn and Saona \cite{G}, who used one intermediate level and suggested that more levels would help. About $5\times10^{-4}$ of the improvement comes from optimising the single-level instance and passing to the limit of many competitors (the limiting value for one level is $0.72302$), and the remaining $4\times10^{-4}$ from additional levels.
+
+Our second result (Theorem~\ref{thm:bracket}) says that this kind of example cannot be pushed much further: as long as one offer is sure and every other offer is individually rare, the worst-case ratio is at least $0.72263$, only $7\times10^{-6}$ below the new ceiling. The proof constructs, for every such market, an explicit policy that earns at least $0.72263\,D$. The policy is a pair of rank cutoffs that change over time, one for each state (Figure~\ref{fig:schedule}).
+
+\smallhead{Contributions}
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+\item A finite instance with $C<0.722637$, checked by exact integer arithmetic (Theorem~\ref{thm:upper}, Section~\ref{sec:finite}).
+\item The bracket $0.72263\le\CP<0.722637$ for one sure offer and a Poisson stream, and the same bracket for sequences of finite instances with individually rare competitors (Theorem~\ref{thm:bracket}, Sections~\ref{sec:test}--\ref{sec:limit}).
+\item A necessary and sufficient test for guarantees in the Poisson model: a single two-state schedule meeting one cumulative inequality for every rank width (Theorem~\ref{thm:test}).
+\item A transfer of any such schedule to finite competitors with unequal laws, losing the factor $(1-\ee^{-\delta})/\delta$, where $\delta$ is the largest share of one competitor (Theorem~\ref{thm:transfer}).
+\item A two-sided approximation of $C$ by models with $k$ distinguished offers and a Poisson stream, with error $O(\log(k+1)/(k+1))$ (Theorem~\ref{thm:hier}).
+\item For one distinguished offer with an arbitrary law, a guarantee of $0.713$ from a policy that draws one sample of that offer, verified with outward-rounded interval arithmetic (Lemma~\ref{lem:ref}, Theorem~\ref{thm:one}).
+\end{enumerate}
+
+\smallhead{What is not claimed}
+We do not determine $C$. Theorem~\ref{thm:bracket} concerns one family of instances; whether some instance of a different shape is harder is open (Conjecture~\ref{conj}, Section~\ref{sec:evidence}). The lower bound $0.72263$ is a lower bound for $\CP$ only, not for $C$. The best lower bounds for $C$ remain those of the literature. Theorem~\ref{thm:one} is a lower bound for a model with one distinguished offer and a Poisson stream; it does not by itself give a lower bound for $C$.
+
+\smallhead{Status of the evidence}
+Table~\ref{tab:status} lists each claim with the kind of argument behind it. The research, code and internal checks were carried out with AI assistance. The analytic proofs were checked internally, the computer-assisted parts can be replayed with the commands in the package README, and the manuscript has not been peer reviewed. No part is formalised in a proof assistant.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Claim & Content & Kind of evidence\\\midrule
+Theorem~\ref{thm:upper} & $C<0.722637$ from one finite instance & exact integer arithmetic (\code{upper.py})\\
+Theorem~\ref{thm:bracket}, upper & $\CP<0.722637$ and the sequence version & analytic comparison + integer arithmetic\\
+Theorem~\ref{thm:bracket}, lower & $\CP\ge0.72263$ & Theorem~\ref{thm:test} + 110-bit Arb balls (\code{verify.py})\\
+Theorem~\ref{thm:test} & two-state schedule test & analytic\\
+Theorem~\ref{thm:transfer} & finite unequal competitors & analytic\\
+Theorem~\ref{thm:hier} & hierarchy, error $O(\log(k+1)/(k+1))$ & analytic\\
+Theorem~\ref{thm:one} & $\Cmix1\ge0.713$ & Lemma~\ref{lem:ref} + outward-rounded intervals (\code{verify3.c})\\
+Conjecture~\ref{conj} & $C=\CP\approx0.7226354$ & floating-point optimisation only\\\bottomrule
+\end{tabularx}
+\caption{Claims and the evidence behind them.}\label{tab:status}
+\end{table}
+
+\smallhead{Related work}
+Esfandiari et al.\ \cite{E} introduced the problem and proved $1-1/e\le C\le0.75$. Azar, Chiplunkar and Kaplan \cite{ACK} were the first to exceed $1-1/e$. Correa, Saona and Ziliotto \cite{CSZ} obtained $0.669$ with blind strategies and an upper bound of about $0.732$. Harb \cite{H} reached $0.6724$ through Poissonisation and splitting of offers, and Chen, Huang, Li and Tang \cite{CHLT} reached $0.688$ by treating the largest item specially. Li \cite{Li} reports a guarantee above $0.7005$ for an algorithm that uses only the expected maximum; this is a recent unrefereed preprint. On the upper side Bubna and Chiplunkar \cite{BC} proved $0.7254$, showing that choosing the order (the order-selection problem, where guarantees $0.7251$ \cite{PT} and $0.7258$ \cite{BC} are known) is strictly easier than random order, and Giambartolomei, Mallmann-Trenn and Saona \cite{G} proved $0.72349$. Liu, Paes Leme, P\'al, Schneider and Sivan \cite{LPPSS} showed that about $0.745$ is achievable when all offers are individually small, and decomposed instances into a few large offers and many small ones. Our hard instances are of exactly this mixed kind, one large offer and many small ones, and Theorem~\ref{thm:hier} uses a similar decomposition. Cristi and Ziliotto \cite{CZ} write prophet secretary guarantees as a finite-support linear programme and use minimax to make them uniform over payoff scales, and D\"utting et al.\ \cite{DG} study approximation of the online optimum. Our contribution relative to these is the two-state cumulative test (Theorem~\ref{thm:test}), its certificate, and the near-matching bracket. We make no priority claim for minimax, flow formulations or Poisson approximation themselves. A separate Evidence Press release \cite{EP1} treats single fixed thresholds in random-order markets; it does not overlap with the adaptive policies studied here.
+
+\smallhead{Roadmap}
+Section~\ref{sec:heur} explains the main idea without proofs. Section~\ref{sec:finite} proves the finite upper bound. Section~\ref{sec:test} sets up the Poisson model and proves the schedule test. Section~\ref{sec:cert} checks one schedule per intensity range, which gives the lower half of Theorem~\ref{thm:bracket}. Section~\ref{sec:transfer} transfers the schedule to finite competitors. Section~\ref{sec:limit} proves the upper half of Theorem~\ref{thm:bracket}. Section~\ref{sec:hier} relates $C$ to models with several distinguished offers, and Section~\ref{sec:one} treats one distinguished offer with an arbitrary law. Section~\ref{sec:evidence} collects the numerical evidence for the conjecture, Section~\ref{sec:practice} gives guidance for practitioners and Section~\ref{sec:limits} the limitations. Appendix~\ref{app:policy} specifies the policy of Theorem~\ref{thm:one} completely. Table~\ref{tab:notation} collects the notation.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning\\\midrule
+$R$, $D$ & optimal expected online reward; expected maximum (prophet value)\\
+$C$ & prophet secretary constant: $\inf R/D$ over finite instances\\
+$\CP$ & the same infimum in the Poisson model of Definition~\ref{def:poisson}\\
+$\Cmix k$ & the infimum with at most $k$ distinguished offers and a Poisson stream (Section~\ref{sec:hier})\\
+$a$ & payoff of the sure offer\\
+$n$ & number of competitors in the finite instance; $x_j,p_j$ its intermediate payoffs and rates\\
+$P$ & total intensity (expected number of points beating $a$) in the Poisson model\\
+$z$, rank & a point's rank $z\in[0,P]$; smaller rank means larger payoff $a+b(z)$\\
+$q(t)$, $r(t)$ & rank cutoffs before the sure offer and after rejecting it; a point is taken if its rank is at most the cutoff\\
+$d(t)$ & probability of rejecting the sure offer if it arrives at time $t$\\
+$U$, $V$ & survival before the sure offer (conditional on it being in the future); probability of being active after rejecting it\\
+$H(p)$ & probability of taking a point of rank at most $p$\\
+$\gamma$ & target ratio in a guarantee\\
+$\delta$ & largest rank width carried by a single competitor (Theorem~\ref{thm:transfer})\\
+$\beta,\eta$ & retained rank width and the per-offer width bound in Theorem~\ref{thm:hier}\\
+$\zeta$ & rank of the distinguished offer's realised value within the stream (Section~\ref{sec:one})\\
+\bottomrule
+\end{tabularx}
+\caption{Notation. Each symbol has one meaning throughout.}\label{tab:notation}
+\end{table}
+
+\section{The idea in one page}\label{sec:heur}
+
+\goal{This section gives the heuristic behind both halves of the bracket. Nothing here is used in the proofs.}
+
+Think of time as running from $0$ to $1$, with the sure offer arriving at a uniform time and the other opportunities arriving as a Poisson stream. Label each stream opportunity by its \emph{rank}: the expected number of stream points that beat it. The best point has rank near $0$; a typical acceptable point has rank around $0.4$. With total intensity $P$, the prophet sees at least one point of rank at most $p$ with probability $1-\ee^{-p}$.
+
+A policy that ignores payoff values and only uses ranks is described by a cutoff: at each moment it takes a point if its rank is below the current cutoff. Because there are two states (sure offer still to come; sure offer already rejected), the policy has two cutoff paths $q(t)$ and $r(t)$ and a rule $d(t)$ for rejecting the sure offer. Two quantities measure success. The first is the probability of taking anything at all, which is what earns the guaranteed price $a$. The second is, for every rank width $p$, the probability $H(p)$ of taking a point among the best $p$ units of rank, which is what earns the payoff above $a$. If both are at least $\gamma$ times the prophet's corresponding probabilities, $1$ and $1-\ee^{-p}$, then by integrating over payoff levels the policy earns $\gamma D$ whatever the payoffs are. Theorem~\ref{thm:test} shows the converse: if no single schedule meets all these inequalities, some payoff profile defeats every policy.
+
+This reduces an optimisation over payoff distributions to a family of linear inequalities, one per rank width, for a schedule. For the lower bound we construct one schedule per range of intensities and verify all inequalities rigorously. For the upper bound we compute the optimal policy exactly on one instance. The two values agree to $7\times10^{-6}$ because the schedule we construct is nearly optimal on the hardest instance of the family. Figure~\ref{fig:schedule} shows the schedule for the hardest of the sampled intensities, about $0.407$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_schedule.pdf}
+\caption{The certified schedule at the hardest of every seventh certified intensity range (total intensity $0.4074$). Left: the rank cutoff before the sure offer arrives (blue) and after it has been rejected (red). The sure offer is rejected if it arrives before the dotted line and accepted afterwards. Right: the guaranteed fraction $H(p)/(1-\ee^{-p})$ of the prophet's probability of a point among the best $p$ units, against the target $0.72263$. Values are computed in floating point for illustration; the proof uses the interval certificate of Section~\ref{sec:cert}.}
+\label{fig:schedule}
+\end{figure}
+
+\section{An upper bound from one finite instance}\label{sec:finite}
+
+\goal{This section proves $C<0.722637$ by computing the optimal policy on one instance exactly, with all rounding in the safe direction.}
+
+\begin{theorem}\label{thm:upper}
+Let $n=250\,000$, $a=0.82221$ and let $x_j,p_j$ ($j=1,\ldots,32$) be as in Table~\ref{tab:inst}. Consider one offer that pays $a$ surely and $n$ independent competitors, each paying $n^2$ with probability $n^{-3}$, $x_j$ with probability $p_j/n$, and $0$ otherwise. In uniformly random order the optimal online reward is less than $0.722637$ times the expected maximum. Hence $C<0.722637$.
+\end{theorem}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rr@{\qquad}rr@{\qquad}rr@{\qquad}rr}
+\toprule
+$10^5x_j$&$10^5p_j$&$10^5x_j$&$10^5p_j$&$10^5x_j$&$10^5p_j$&$10^5x_j$&$10^5p_j$\\\midrule
+123086&1412 & 128309&1266 & 133820&1328 & 139221&1148\\
+123729&1408 & 128968&1306 & 134512&1299 & 139852&1120\\
+124372&1404 & 129630&1385 & 135189&1281 & 140450&1109\\
+125016&1388 & 130315&1389 & 135866&1273 & 141050&1095\\
+125660&1372 & 131012&1356 & 136546&1282 & 141664&1066\\
+126329&1375 & 131711&1356 & 137227&1272 & 142276&1039\\
+127002&1382 & 132411&1378 & 137911&1224 & 142865&1046\\
+127657&1331 & 133114&1368 & 138583&1180 & 143454&1052\\\bottomrule
+\end{tabular}
+\caption{Intermediate payoffs and rates of the hard instance (integers, to be divided by $10^5$). The rates sum to $0.40690$.}\label{tab:inst}
+\end{table}
+
+The levels were found by numerical search over intermediate payoffs and their rates with an exact solver for the limiting recursion of Section~\ref{sec:limit}. With $16$ and $32$ free levels the optimised limiting ratios were $0.7226371$ and $0.7226362$, and a smooth density discretised into $512$ levels gives $0.7226354$ (Section~\ref{sec:evidence}). Only the displayed rational instance enters the proof. The jackpot $n^2$ with probability $n^{-3}$ adds about $1$ to the expected maximum while being almost never seen; it is a device that fixes the payoff scale in a worst-case comparison, not a model of a real market.
+
+\begin{proof}
+Because the decision maker sees identities, and competitors are identical, the state after any history is the number of competitors left and whether the sure offer is still to come. Let $A_k$ be the optimal value with $k$ competitors left and no sure offer, and $W_k$ the value with $k$ competitors and the sure offer left. Write $T(y)=\E\max(X,y)$ for one competitor $X$. Conditioning on the next arrival and comparing with the value of continuing,
+\[
+A_0=0,\quad A_k=T(A_{k-1}),\qquad W_0=a,\quad W_k=\tfrac{k}{k+1}T(W_{k-1})+\tfrac{1}{k+1}\max(a,A_k),
+\]
+since the next offer is the sure one with probability $1/(k+1)$, and otherwise the remaining order is again uniform with the sure offer still present. With $B_k=(k+1)W_k$ this reads $B_k=kT(B_{k-1}/k)+\max(a,A_k)$, $B_0=a$. These recursions optimise over all histories, so $R=W_n$. (An upper bound on $R$ remains valid if identities are hidden, since hiding information cannot help; here values reveal identities anyway, because no competitor pays $a$.)
+
+\emph{Upper bound on $R$.} Put $f(y)=1+\sum_j p_j(x_j-y)_+$. Since the jackpot contributes at most its mean $n^{-1}$ to $T(y)-y$, we have $T(y)\le y+f(y)/n$ for $y\ge0$. The maps $y\mapsto y+f(y)/n$ and $B\mapsto B+(k+\sum_jp_j(kx_j-B)_+)/n$ are nondecreasing because $\sum_jp_j<n$, and $\max(a,\cdot)$ is nondecreasing. Hence replacing $T$ by this upper map and rounding every updated $A_k,B_k$ upwards to a multiple of $10^{-45}$ produces upper bounds for $A_k$ and $B_k$ by induction.
+
+\emph{Lower bound on $D$.} The maximum is always at least $a$. For consecutive distinct payoff levels $u<v$ from $a$ up to $n^2$, the maximum exceeds every level in $(u,v]$ exactly when some competitor pays at least $v$, which has probability $1-(1-\Prob(X\ge v))^n$. Hence $D=a+\sum(v-u)[1-(1-\Prob(X\ge v))^n]$. Rounding $(1-\Prob(X\ge v))^n$ upwards on a mesh of $10^{-40}$ after every multiplication gives a lower bound on $D$.
+
+\emph{Computation.} The function \code{check} in \code{upper.py} carries out both computations with Python integers (all quantities scaled by $10^{45}$) and verifies by integer cross-multiplication that the upper bound on $W_n$ is less than $0.7226370$ times the lower bound on $D$. The computed quotient is $0.7226367132$. An independent evaluation of the unrelaxed recursion with the exact competitor law in $40$-digit arithmetic gives $R/D=0.722636713207$, in agreement.
+\end{proof}
+
+\smallhead{The reach of this kind of instance}
+The next theorem, proved in Sections~\ref{sec:test}--\ref{sec:limit}, says that one sure offer among individually rare competitors cannot do much better than Theorem~\ref{thm:upper}.
+
+\begin{theorem}\label{thm:bracket}
+In the Poisson model with one sure offer (Definition~\ref{def:poisson}), $0.72263\le\CP<0.722637$. The same bounds hold for the infimum of $\liminf R/D$ over sequences of finite instances, each with one sure offer $a$ (which may vary along the sequence) and other offers $X_i$ with $\max_i\Prob(X_i>a)\to0$.
+\end{theorem}
+
+The restriction concerns each competitor separately; their combined chance of beating the sure price may approach one. Consequently a sequence of instances whose ratio stays below $0.72263$ by a fixed margin cannot consist of one guaranteed price and increasingly rare improvements, however many payoff levels it uses.
+
+\section{The Poisson model and a test for schedules}\label{sec:test}
+
+\goal{This section defines the limiting model with one sure offer, shows that a guarantee in it is equivalent to the existence of one schedule meeting a family of linear inequalities, and explains what a schedule is.}
+
+\begin{definition}[Poisson model]\label{def:poisson}
+Time runs over $[0,1]$. A sure offer paying $a\ge0$ arrives at an independent uniform time. Other opportunities are the points of a Poisson process on $[0,1]\times[0,P]$ with intensity $\dd t\,\dd z$, for some finite $P\ge0$; a point with rank $z$ pays $a+b(z)$, where $b\ge0$ is nonincreasing and integrable. The decision maker observes the clock and the type and payoff of each arrival as it happens, but neither the time of the sure offer nor the number of future points. $\CP$ is the infimum of $R/D$ over $a,P,b$ with $D>0$.
+\end{definition}
+
+Any Poisson stream of independent payoffs can be written in this form. Points paying less than $a$ are irrelevant to the prophet and can be discarded for a lower bound. The rest are ranked by decreasing payoff, with ties at an atom broken by a fresh uniform variable; the tie-breaking carries no information about the future. The prophet always earns at least $a$, and sees a point of rank at most $p$ with probability $1-\ee^{-p}$.
+
+\smallhead{Schedules}
+A \emph{schedule} consists of measurable controls $0\le q(t),r(t)\le P$ and $0\le d(t)\le1$: before the sure offer, take a point if its rank is at most $q(t)$; after rejecting the sure offer, use $r(t)$; reject the sure offer with probability $d(t)$ if it arrives at time $t$. Define
+\begin{equation}\label{eq:state}
+U'=-qU,\qquad V'=dU-rV,\qquad U(0)=1,\quad V(0)=0 .
+\end{equation}
+Here $U(t)$ is the probability of still being active given that the sure offer has not yet arrived, so $(1-t)U(t)$ is the unconditional probability of being active before it, and $V(t)$ is the probability of being active after rejecting it (integrate over the time of rejection). Since the sure offer arrives before time $1$, the probability of taking anything is $1-V(1)$. The probability of taking a point among the best $p$ units of rank is
+\begin{equation}\label{eq:H}
+H(p)=\int_0^1\big[(1-t)U(t)\min(q(t),p)+V(t)\min(r(t),p)\big]\dd t .
+\end{equation}
+An extra unit of rank width is therefore paid for by the total active time in states whose cutoff covers it.
+
+\begin{theorem}[a test independent of payoff spacings]\label{thm:test}
+Fix $P$ and $\gamma$. The optimal stopping value is at least $\gamma$ times the prophet value for every $a\ge0$ and every admissible $b$ if and only if a single schedule satisfies
+\begin{equation}\label{eq:test}
+1-V(1)\ge\gamma,\qquad H(p)\ge\gamma(1-\ee^{-p})\quad(0\le p\le P).
+\end{equation}
+The schedule may depend on $P$ but then works for every $a$ and $b$ at that $P$.
+\end{theorem}
+
+\begin{proof}
+\emph{Sufficiency.} Write the reward of the schedule as $a$ times the probability of taking anything plus the expected excess $b$ of the point taken, and write $b$ as an integral of indicators of its upper level sets $\{z\le p\}$. The reward is then $a(1-V(1))+\int H(p)\,\mu(\dd p)$ for the nonnegative measure $\mu=-\dd b$, while the prophet value is $a+\int(1-\ee^{-p})\,\mu(\dd p)$. Inequality \eqref{eq:test} gives the claim term by term.
+
+\emph{Necessity, step 1: every policy is dominated by a schedule.} Fix a policy. Conditional on being active in either state, average its acceptance probability for a fresh point of rank $z$ at time $t$ over past histories. The intensity of future points is not changed by conditioning on the past, and before the sure offer arrives its conditional hazard is $1/(1-t)$. Integrating these averaged acceptance functions over ranks, together with the averaged rejection probability at a sure arrival, gives controls $q,r,d$ satisfying \eqref{eq:state}: the pre-arrival active mass $m(t)$ loses $q\,m+m/(1-t)$ per unit time and the post-arrival mass gains $d\,m/(1-t)-rV$. These balance equations follow by conditioning over an interval of length $h$ and letting $h\to0$ on compact subintervals of $[0,1)$, or directly from the arrival intensities; the substitution $m=(1-t)U$ removes the singular hazard. Replacing each averaged acceptance function by the initial rank interval of the same length preserves the flows and can only increase its integral over every interval $[0,p]$. So the policy's probabilities $(1-V(1),H(p))$ are dominated by those of a schedule.
+
+\emph{Step 2: compactness and separation.} Use the flows $\Phi=qU$, $\Psi=rV$, $\Delta=dU$. They satisfy $U'=-\Phi$, $V'=\Delta-\Psi$, $0\le\Phi\le PU$, $0\le\Psi\le PV$, $0\le\Delta\le U$, a convex set in which states are uniformly Lipschitz. From any sequence take a uniformly convergent subsequence of states and weak-star convergent flows in $L^\infty[0,1]$. The equations and inequalities pass to the limit by testing against indicators of intervals and nonnegative integrable functions. Each $H(p)$ is concave and upper semicontinuous in this topology, because $\min(\Phi,pU)$ and $\min(\Psi,pV)$ inside the integrals make $H(p)$ an infimum of continuous linear forms (choose either argument on arbitrary measurable sets). Hence for finitely many cutoffs $p_1,\ldots,p_m$ the set of vectors dominated by some $(1-V(1),H(p_1),\ldots,H(p_m))$ is closed, convex and closed downwards. If the target vector $(\gamma,\gamma(1-\ee^{-p_1}),\ldots)$ were outside it, a strictly separating hyperplane would have nonnegative weights $w_0,w_1,\ldots,w_m$ (the set extends downwards), not all zero. The instance $a=w_0$, $b=\sum_iw_i\mathbf 1_{[0,p_i]}$ would then violate the hypothesis, by step~1. Finally the finite intersection property extends feasibility from every finite family of cutoffs to all $p\in[0,P]$ at once.
+\end{proof}
+
+Only sufficiency is used for the numerical lower bound; necessity explains why schedules lose nothing.
+
+\section{Checking one schedule for each intensity}\label{sec:cert}
+
+\goal{This section describes the finite certificate that proves $\CP\ge0.72263$. Readers interested only in the results can skip it.}
+
+The file \code{schedule.jsonl} has $2{,}282$ rows. Row $\ell$ covers an interval $[L_\ell,P_\ell]$ of intensities, the rows tile $[0,4]$, and each row gives a piecewise constant schedule: a list of time steps, each with integer cutoff indices $i\le j$ (cutoffs $q=ih$, $r=jh$ with $h=P_\ell/200$) and a decision $d\in\{0,1\}$. All inputs are integers.
+
+\smallhead{Intensities inside a row}
+For an intensity $s\in[L,P]$ use the row's controls clipped to $s$. For $p\le s$ the minima in \eqref{eq:H} are unchanged and both survival functions can only increase, so $H_s(p)\ge H_P(p)$. Along a path that rejects the sure offer at time $u$, clipping lowers the integrated acceptance rate by at most $(P-L)u+(P-L)(1-u)$, so
+\[
+V_s(1)=\int_0^1 d(u)\exp\Big(-\int_0^u q_s-\int_u^1 r_s\Big)\dd u\le \ee^{P-L}V_P(1).
+\]
+The certificate therefore checks $1-\ee^{P-L}V_P(1)\ge0.72263$. For $s>4$ the last row is used unchanged, ignoring ranks above $4$; the extra check $H(4)\ge0.72263$ covers all larger widths since $\gamma(1-\ee^{-p})<\gamma$.
+
+\smallhead{Exact integration and all ranks}
+On each time step the equations \eqref{eq:state} have closed-form solutions, and the time integrals in \eqref{eq:H} are finite sums of explicit exponentials (Appendix~\ref{app:formulas}). This gives masses $m_i$ with $H(p)=\sum_i m_i\min(ih,p)$, a piecewise linear function. On a piece $p=ih+x$, $0\le x\le h$, Taylor's inequality $\ee^{-x}\ge1-x+\tfrac12x^2(1-h/3)$ bounds the gap $H(p)-\gamma(1-\ee^{-p})$ below by a quadratic in $x$, whose minimum is checked at an endpoint or at the stationary point; if the sign of the linear coefficient is not certain the program falls back to a discriminant test valid on the whole line. The program \code{verify.py} does this in 110-bit Arb ball arithmetic and requires every sign to be proved. All $2{,}282$ rows and $456{,}400$ rank pieces pass at $\gamma=0.72263$. By Theorem~\ref{thm:test} (sufficiency) this proves $\CP\ge0.72263$.
+
+A second program, \code{crosscheck.py}, integrates the same schedules through conservation identities at 180 bits and minimises the exact gap on each piece. Its smallest margins are $1.44\times10^{-7}$ for the base constraint and $1.95\times10^{-8}$ for the rank constraints on the rank intervals after the first. On the first interval both sides vanish at rank zero, so it checks the initial slope instead, with margin $3.80\times10^{-6}$. It shares the schedule, the clipping step and Theorem~\ref{thm:test} with \code{verify.py}, so it checks the integration, not the reduction. The schedules were produced by a heuristic construction (\code{policy.py}, \code{generate.py}); only their rational output enters the proof.
+
+\section{Finite competitors with unequal laws}\label{sec:transfer}
+
+\goal{This section shows that a Poisson schedule can be run on a finite market, losing a factor that is close to one when every competitor is individually rare.}
+
+\begin{theorem}\label{thm:transfer}
+Let a sure offer $a$ be accompanied by independent competitors $X_i$ with $F_i(a)=\Prob(X_i\le a)>0$, and put $P_i=-\log F_i(a)$. Rank the disjoint intervals $(0,P_i)$ jointly by decreasing payoff as in the proof, and let $\delta$ be the largest length that a single competitor contributes to the first $\min(4,\sum_iP_i)$ units of rank. Some policy achieves
+\[
+R/D\ \ge\ 0.72263\,\frac{1-\ee^{-\delta}}{\delta},
+\]
+with the fraction read as $1$ when $\delta=0$.
+\end{theorem}
+
+\begin{proof}
+Generate $X_i=F_i^{-1}(\ee^{-Z_i})$ with independent rate-one exponential $Z_i$ and the left quantile. On observing $X_i$, the policy reconstructs the latent uniform by drawing uniformly between $F_i(X_i-)$ and $F_i(X_i)$ at an atom (and using $F_i(X_i)$ elsewhere) and takes minus its logarithm. Values beating $a$ have $0<Z_i<P_i$. Order the union of the intervals by decreasing payoff, breaking ties by label and then by coordinate. Initial segments of this order cut each interval in a prefix. For $x\ge a$ the total length of payoffs above $x$ is $p(x)=-\sum_i\log F_i(x)$, so the prophet beats $x$ with probability $1-\ee^{-p(x)}$, exactly as in the Poisson model.
+
+Use the schedule for $s=\sum_iP_i$ (capped at $4$ as in Section~\ref{sec:cert}). Give the offers independent uniform clocks by drawing sorted independent uniform times in advance and assigning them in arrival order; since the order is uniform and independent of the values, this reproduces independent uniform clocks. Use the aggregate initial segment prescribed at each time and the prescribed decision at the sure offer.
+
+Condition on the sure offer's time and on the coin used there. Up to an acceptance, the cutoffs along the path are deterministic. Let $\lambda_i(t)$ be the prefix length offered to label $i$, so $\sum_i\lambda_i(t)$ is the active cutoff. The probability that label $i$ has not triggered an acceptance before $t$ is
+\[
+1-t+\int_0^t\ee^{-\lambda_i(u)}\dd u\ \ge\ \exp\Big(-\int_0^t\lambda_i(u)\dd u\Big)
+\]
+by Jensen's inequality, and the product over labels is at least the corresponding Poisson survival, also when the label arriving at $t$ is omitted. For a payoff above $x\ge a$, label $i$ must fall in a prefix of length $b_i(t)\le\delta$, the intersection of its acceptance segment with the ranks beating $x$. Its contribution has density equal to the other labels' survival times $1-\ee^{-b_i(t)}\ge b_i(t)(1-\ee^{-\delta})/\delta$ (concavity). Summing over $i$, $\sum_ib_i(t)$ is the minimum of the cutoff and $p(x)$, so integrating in time gives at least $(1-\ee^{-\delta})/\delta$ times the Poisson policy's probability of exceeding $x$. Taking the sure offer itself loses nothing. Integrating over levels proves the claim; if $s=0$, take the sure offer.
+\end{proof}
+
+For example, if each competitor beats the sure offer with probability at most $1\%$, then $\delta\le-\log0.99$ and the bound is at least $0.72263\times0.01/(-\log0.99)>0.7190$. The argument loses accuracy precisely when one competitor carries a large share of the upper ranks; that is the obstacle to extending it to general random order. The policy uses the offers' identities (to reconstruct ranks) and the number of offers (to generate clocks).
+
+\section{The upper half of the bracket}\label{sec:limit}
+
+\goal{This section shows that the instance of Section~\ref{sec:finite} remains hard in the Poisson limit and for long sequences of finite instances, which completes the bracket.}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bracket}]
+The lower bounds follow from Section~\ref{sec:cert} and, for sequences, from Theorem~\ref{thm:transfer}, since $\delta\le\max_i P_i\to0$. For the upper bounds keep $a,x_j,p_j,f$ from Section~\ref{sec:finite}. For an integer $m$ put $t_k=k/m$ and define the mesh recursion
+\[
+\hat A_0=\hat Y_0=0,\qquad \hat A_k=\hat A_{k-1}+\tfrac1mf(\hat A_{k-1}),\qquad
+\hat Y_k=\hat Y_{k-1}+\tfrac1m\big[G(t_k,\hat Y_{k-1})+\max(a,\hat A_k)\big],
+\]
+with $G(t,y)=t+\sum_jp_j(tx_j-y)_+$, nondecreasing in $t$ and nonincreasing in $y$. Each update is nondecreasing in the previous state since $\sum_jp_j<1$. Let $D_*=1+a+\int_a^{\max x_j}\big(1-\exp[-\sum_{j:x_j>x}p_j]\big)\dd x$.
+
+\emph{Poisson comparison.} Take points paying $x_j$ at rates $p_j$ and a jackpot $K>\max x_j$ at rate $1/K$. Let $A(t)$, $W(t)$ be the optimal rewards with time $t$ left, without and with a sure offer at a uniform time in that remaining time, and $Y(t)=tW(t)$. With $f_K(y)=(1-y/K)_++\sum_jp_j(x_j-y)_+$ and $\rho=\sum_jp_j+1/K$, conditioning on the first event gives
+\[
+Y(t)=\int_0^t\ee^{-\rho(t-u)}\big[u\rho\,\E\max(Z,W(u))+\max(a,A(u))\big]\dd u
+\]
+for a fresh mark $Z$; the factors $u$ and $1$ are the survival and density of the uniform sure time after multiplying by $t$. Differentiating, $A'=f_K(A)$ and $Y'=tf_K(Y/t)+\max(a,A)$ for $t>0$, with $A(0)=Y(0)=0$; here $tf_K(Y/t)=(t-Y/K)_++\sum_jp_j(tx_j-Y)_+$ extends continuously to $t=0$. Both are nondecreasing, so on each mesh interval their increments are bounded using the left state, the right time and the right value of $A$. Since $f_K\le f$, induction gives $W(1)\le\hat Y_m$. As $K\to\infty$ the prophet value tends to $D_*$, since the jackpot appears with probability $1-\ee^{-1/K}$ and contributes $K(1-\ee^{-1/K})\to1$. Hence $\CP\le\hat Y_m/D_*$.
+
+\emph{Finite comparison.} Run Section~\ref{sec:finite} with $n$ a multiple of $m$ and put $y_k=B_k/n$. Each increment of $A_k$ is at most $f(A_{k-1})/n$, and each increment of $y_k$ is at most $n^{-1}[G(k/n,y_{k-1})+\max(a,A_k)]$. Both sequences are nondecreasing, so summing over blocks of $n/m$ steps gives the same coarse bounds started from $y_0=a/n$. The $\hat Y$ update is nondecreasing and $1$-Lipschitz in its state, so the initial discrepancy does not grow and $W_n\le y_n\le\hat Y_m+a/n$. The prophet value tends to $D_*$, and each competitor's probability of beating $a$ tends to zero.
+
+\emph{Integer check.} The function \code{limit\_check} in \code{upper.py} uses $m=10^6$, rounds $\hat A_k$ and $m\hat Y_k$ upwards on the mesh of Section~\ref{sec:finite}, bounds $\ee^{-u}$ above by $(1+u/m)^{-m}$ with upward rounding at every multiplication, and verifies by integer comparison that $\hat Y_m/D_*<0.7226370$ (computed quotient $0.7226368124$).
+\end{proof}
+
+The value $\CP$ is thus known to within $7\times10^{-6}$. Floating-point optimisation over smooth payoff densities (Section~\ref{sec:evidence}) suggests $\CP\approx0.7226354$, and the certified schedules reach about $0.7226348$ (in floating point) at the hardest sampled intensity.
+
+\section{From one distinguished offer to the general problem}\label{sec:hier}
+
+\goal{This section asks how much of the general problem is captured by models with a few distinguished offers and a Poisson stream, and proves a quantitative two-sided comparison.}
+
+For $k\ge0$ let $\Cmix k$ be the infimum of $R/D$ over instances with at most $k$ independent labelled offers of arbitrary laws, each at an independent uniform time, and an independent homogeneous Poisson stream of arbitrary finite intensity and mark law. The decision maker sees the clock, type and payoff of each arrival, with no advance count of points. Payoffs are nonnegative and $D$ is finite and positive. Even for $k=1$ this includes more than the sure-offer model, since the labelled offer may be random.
+
+\begin{theorem}\label{thm:hier}
+For every $\beta>0$ and integer $k\ge0$, put $\eta=\beta/(k+1)$. Then
+\[
+(1-\ee^{-\beta})\,\frac{1-\ee^{-\eta}}{\eta}\ \Cmix k\ \le\ C\ \le\ \Cmix k.
+\]
+In particular, for $k\ge1$, $\Cmix k-C\le(1+\tfrac12\log(k+1))/(k+1)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Making zero an atom.} Replace each offer by zero independently with a small probability $\varepsilon$, so that all $F_i(0)>0$. A policy for the modified instance can be run on the original offers by emulating the erasures privately; its actual reward can only be larger. Conversely, a policy for the original instance can be run on the modified one by privately resampling, on each zero observation, the latent erasure indicator and value from their conditional law; the emulated vector has the original law and the loss is at most the expected sum of erased values, $\varepsilon\sum_i\E X_i$. The prophet values differ by at most the same amount. Let $\varepsilon\to0$ at the end.
+
+\emph{Lower comparison.} Form the rank intervals of Theorem~\ref{thm:transfer} above zero. Retain the first $\beta$ units of aggregate length (or everything, if shorter), paying zero on the rest. At every level $x\ge0$ the probability that the maximum beats $x$ becomes $1-\exp[-\min(\beta,p(x))]\ge(1-\ee^{-\beta})(1-\ee^{-p(x)})$, so the retained prophet value is at least $(1-\ee^{-\beta})D$. Reconstructing latent ranks as in Theorem~\ref{thm:transfer} and zeroing discarded payoffs implements any retained policy on the original data, with actual reward at least the emulated one. Keep as distinguished the $k$ labels contributing the most retained length. Every other label has length at most $\eta$, since the $k+1$ largest lengths sum to at most $\beta$. Replace those labels by one Poisson stream whose intensity measure is their combined length measure mapped to payoffs; by the no-hit formula the prophet's law is unchanged. In the resulting mixed instance an optimal (or $\varepsilon$-optimal) policy uses, at each time and for each set of outstanding labels, a threshold on stream payoffs: after a rejected point the future is independent of its mark, and the continuation value depends only on the time and the outstanding set. (This follows by first allowing only a bounded number of future arrivals, where the recursion is finite, and passing to the limit, the error being at most the expected maximum on the event of more arrivals than the bound.) Ties are rejected, so zero observations are ignored. Run this rule on the finite instance, ignoring rejected small labels. Conditional on the times and values of the distinguished labels, the small labels face deterministic prefixes up to any distinguished acceptance, and the survival and prefix estimates of Theorem~\ref{thm:transfer} apply with $\eta$ in place of $\delta$. They give at least $(1-\ee^{-\eta})/\eta$ of each accepted small-offer tail and at least the original chance of each prescribed distinguished acceptance. Integrating proves the lower inequality.
+
+\emph{Upper comparison.} It suffices to treat bounded payoffs, by capping at a growing level; the loss is at most the expected excess of the maximum over the cap, and a policy needing original values can sample them conditional on a capped observation. Let $h\le k$ be the number of labelled offers, $\lambda$ the stream intensity and $M_0$ the payoff bound. Pad the stream online with independent dummy zero points to rate $b_n=n+n^{3/4}>\lambda$. Compare with the finite instance consisting of the $h$ offers and $n$ independent competitors, each paying a fresh stream mark with probability $\lambda/b_n$ and zero otherwise; its prophet value tends to the mixed one, since $(1-\lambda\Prob(Z>x)/b_n)^n\to\exp(-\lambda\Prob(Z>x))$. Feed the finite optimal policy the labelled offers and the first $n$ padded points in chronological order, with an independent random naming of competitors, ignoring later points; accepting a dummy ends with zero, and if fewer than $n$ points arrive the policy stops at the horizon. This needs no advance knowledge of the padded count $N$. Given $N\ge n$ and that all labels precede the $n$th point, the positions and order of the labels among the first $n+h-1$ entries are uniform, exactly as in the finite instance conditioned on its last entry being a competitor. The exceptional event has probability at most $h(N+1-n)/(N+1)$ given $N$, and $h/(n+h)$ in the finite instance; both vanish on average since $N/n\to1$ in probability and $\Prob(N<n)\to0$. Thus the mixed optimum is at least the finite optimum minus $o(1)M_0$, while the prophet values converge, which gives $C\le\Cmix k$.
+
+Finally take $\beta=\log(k+1)$, so $1-\ee^{-\beta}=k/(k+1)$, and use $(1-\ee^{-\eta})/\eta\ge1-\eta/2$ and $\Cmix k\le1$.
+\end{proof}
+
+For example, $k=1000$ puts $C$ and $\Cmix{1000}$ within $0.0045$. The comparison leaves the optimisation over the distinguished laws intact, and tracking which of $k$ offers remain may need $2^k$ states, so it does not give an efficient algorithm for computing $C$.
+
+\section{One distinguished offer with an arbitrary law}\label{sec:one}
+
+\goal{This section takes the first case beyond the sure offer: $k=1$, a single distinguished offer whose payoff is random. It proves a guarantee of $0.713$ with a policy that first draws one sample of that offer.}
+
+Take the mixed model of Section~\ref{sec:hier} with $k=1$: one labelled offer $X$ with arbitrary law $F$ at an independent uniform time, and a homogeneous Poisson stream with intensity $\lambda$ and mark law $Z$. The sure offer is the special case of a point mass.
+
+\begin{theorem}\label{thm:one}
+$\Cmix1\ge0.713$. Hence $0.713\le\Cmix1<0.722637$.
+\end{theorem}
+
+The upper bound is Theorem~\ref{thm:bracket}, since the Poisson model is the case of a point mass. The lower bound needs some preparation.
+
+\smallhead{Ranks of the stream and of the labelled offer}
+Give a stream mark with payoff $x$ the rank $\lambda\Prob(Z>x)$, plus an independent uniform fraction of $\lambda\Prob(Z=x)$ at an atom. Adding independent dummy points of payoff zero makes the ranks of all points a Poisson process of unit intensity on $[0,1]\times[0,\infty)$; taking a dummy ends with nothing. The \emph{rank of the labelled offer} is $\zeta=\lambda\Prob(Z>X)$, the stream rate above its realised value. For a level $y\ge0$ put $p=\lambda\Prob(Z>y)$. Stream points paying more than $y$ are those of rank below $p$; moreover $X>y$ implies $\zeta\le p$, and $\zeta<p$ implies $X>y$. The maximum exceeds $y$ with probability $1-\ee^{-p}\Prob(X\le y)$. It therefore suffices to find a policy with
+\begin{equation}\label{eq:level}
+\begin{split}
+&\Prob(\text{a stream point of rank below }p\text{ is taken})+\Prob(\text{the labelled offer is taken and }X>y)\\
+&\qquad\ge\ \gamma\,\big(1-\ee^{-p}\Prob(X\le y)\big)
+\end{split}
+\end{equation}
+for every $y$, and to integrate over $y$.
+
+\smallhead{Plans and the pair inequality}
+A \emph{plan} is a pre-arrival cutoff path together with, for each possible rank $\zeta$ of the labelled offer, a time $\tau$ from which the offer is accepted and a post-arrival cutoff path used after a rejection. For a plan $\pi$ and a rank $\zeta$ let $S_{\pi,\zeta}(p)$ be the probability of taking a stream point of rank below $p$ and $A_{\pi,\zeta}$ the probability of taking the labelled offer. The surplus in \eqref{eq:level} is
+\[
+K^{+}_p(\pi,\zeta)=S_{\pi,\zeta}(p)+A_{\pi,\zeta}-\gamma\quad\text{if }X>y,\qquad
+K^{-}_p(\pi,\zeta)=S_{\pi,\zeta}(p)-\gamma(1-\ee^{-p})\quad\text{if }X\le y.
+\]
+The first case requires $\zeta\le p$ and the second $\zeta\ge p$; at $\zeta=p$ either can occur.
+
+\begin{lemma}[one reference sample]\label{lem:ref}
+Suppose plans $\pi_r$ are indexed by ranks $r\in[0,\infty]$ and $K^{\pm}_p(\pi_r,\zeta)+K^{\pm}_p(\pi_\zeta,r)\ge0$ for all $r,\zeta$, all $p\ge0$ and every choice of signs compatible with the order of $r,\zeta,p$. Then the following policy satisfies \eqref{eq:level} for every law $F$: at time zero draw an independent copy $X'$ of the labelled offer, let $r$ be its rank, and run plan $\pi_r$.
+\end{lemma}
+
+\begin{proof}
+Condition on $X'$ and $X$, so that $r$ and $\zeta$ are fixed, and write each probability in \eqref{eq:level} as the expectation of its conditional probability. The conditional difference between the left and right sides is then $K^{\pm}_p(\pi_r,\zeta)$, with the sign set by whether $X>y$, so the unconditional surplus is $\E K^{\pm}_p(\pi_r,\zeta)$. The pair $(X',X)$ is exchangeable, so the expectation equals half the expectation of $K^{\pm}_p(\pi_r,\zeta)+K^{\pm}_p(\pi_\zeta,r)$, where the second sign is set by whether $X'>y$. Each such sum is nonnegative.
+\end{proof}
+
+The policy must know $F$, but uses it only through one sample. Before the offer arrives the policy depends on the sample, not on the law, which is why the condition involves pairs of ranks and nothing else.
+
+\smallhead{The plans used}
+Time is divided into $40$ equal steps and all cutoffs are constant on steps. A reference path $q^\circ$ follows the optimal pre-arrival schedule for a sure offer at rank $0.6$ and then rises with slope $0.85$. Ranks are grouped into $140$ cells. A reference in a cell with right end $e$ uses the pre-arrival cutoff $\min(q^\circ,e)$. The acceptance probabilities and post-arrival cutoffs are tabulated at $54$ nodes and interpolated linearly between them; the complete specification is in Appendix~\ref{app:policy}. The table was proposed by linear programmes (one per pair of nodes, maximising the level at which the pair inequality holds); nothing in the proof depends on how it was found.
+
+\smallhead{The check}
+Plans depend on the reference only through its cell, so for each pair of cells the two terms in Lemma~\ref{lem:ref} can be bounded below separately over ranks in each cell. On a grid of $8{,}800$ intervals for both the rank of the offer and the stream rank, the program computes a lower bound for each term on each grid interval. Within a rank interval of the offer it uses only monotonicity: the smallest acceptance time and the largest post-arrival cutoffs for the survival probabilities, the smallest cutoffs for what is counted, and the largest acceptance time for the probability of taking the offer. Within a stream-rank interval it uses concavity of $S$ in $p$ and the tangent line of $1-\ee^{-p}$; where the two ranks share an interval both signs are checked. Beyond rank $4$ it uses monotonicity of $S$; this needs the table property, asserted by the driver, that at the node at infinity no post-arrival cutoff exceeds $4$ and the offer is never accepted.
+
+The original program \code{verify2.c} did this in binary64 arithmetic with round-to-nearest. For this release the check was repeated by \code{verify3.c}, which encloses every quantity with outward rounding, computes the exponential from a Taylor polynomial with an explicit remainder (so no accuracy assumption on the system library is needed), rewrites the divided differences of exponentials without cancellation, brackets the acceptance times by bisection on rigorous enclosures, and bounds the long sums of nonnegative terms by an a-priori relative error estimate (Appendix~\ref{app:policy}). All $9{,}870$ pairs of cells pass at $\gamma=0.713$. The smallest margin on stream-rank intervals after the first is $1.6\times10^{-6}$, the margin on the slope at rank zero is $0.0080$ and the margin beyond rank $4$ is $0.0115$; margins near rank zero are small because both sides of \eqref{eq:level} vanish there. These agree with the earlier floating-point check to the digits shown. The same check fails at $\gamma=0.7138$: $128$ interval sums are negative, the smallest being $-8.5\times10^{-6}$; the earlier check places the worst pairs with one rank near $0.01$ and the other near $0.77$. So $0.713$ is close to what this table and this cell resolution can certify. A separate floating-point program evaluates the policy directly at $3{,}000$ random pairs of ranks; the smallest ratio of the two sides it finds is $0.7172$.
+
+\smallhead{What limits the constant $0.713$}
+The constant is limited by the simple form of the plans and by the check, not by Lemma~\ref{lem:ref}. At the nodes the linear programmes reach $0.7188$; the rest is lost by minimising separately over cells of width $0.01$. With pre-arrival policies optimised jointly on eight ranks, the pair condition holds up to about $0.7218$ in the linear programme. Two or more reference samples would bring the condition closer to $\CP$, at the cost of conditions on triples. The lemma extends to $k$ labelled offers with one reference sample of each and sums over the $2^k$ exchanges, but we have no plans for that case.
+
+\section{Numerical evidence on the unrestricted constant}\label{sec:evidence}
+
+\goal{This section reports floating-point computations that suggest $C=\CP$. None of them is certified, and none enters a theorem.}
+
+\begin{conjecture}\label{conj}
+$C=\CP$; numerically, $C\approx0.7226354$.
+\end{conjecture}
+
+By Theorem~\ref{thm:hier} the conjecture would follow from $\Cmix k\ge\CP$ for every $k$. Three computations support it, all with an exact solver for the limiting model with several labelled offers, which integrates the continuation values over all subsets of outstanding labels.
+
+\smallhead{The value of $\CP$}
+With the sure offer $a$ and a stream whose intermediate payoffs have a piecewise linear density on an interval, discretised into equal cells, optimising $a$, the interval and the density with $4$, $8$ and $12$ knots gives limiting ratios $0.7226354195$, $0.7226353992$ and $0.7226353941$ with $128$, $256$ and $512$ cells, extrapolating to $0.72263539$. The optimum has $a\approx0.8220$, support $[1.2241,1.4396]$, total rate $0.4071$ and density falling from about $2.17$ to $1.76$. An additional free atom anywhere above the sure offer changes only the ninth decimal.
+
+\smallhead{Other shapes return to the sure offer}
+At a coarser resolution (eight stream levels, where the family optimum is $0.7226424$) we ran $28$ local optimisations from instances of other shapes: a sure offer together with one, two or three Bernoulli offers of success probability $0.5$, $0.8$ or $0.95$ at five payoff levels; a bottom offer paying $a$ with probability $0.6$, $0.9$ or $0.99$ and otherwise nothing or a smaller amount; and two general two-valued offers with no sure offer. Starting ratios ranged from $0.7228$ to $0.85$. All $28$ runs ended between $0.7226424$ and $0.7226452$ at a single sure offer near $0.822$; additional offers shrank to negligible value or probability, and two-valued offers merged their values. These starts are structured, and the resolution is coarser than the bracket of Theorem~\ref{thm:bracket}; random restarts from unstructured laws were not run.
+
+\smallhead{Concentrating payoffs helps the decision maker}
+Take a $16$-level instance from an earlier stage of the search (limiting ratio $0.7226371$) and merge its stream levels into $g$ groups. Compare the stream at the group means with one Bernoulli offer per group having the same no-hit probability, which leaves the prophet's law unchanged:
+\begin{center}\small
+\begin{tabular}{rcc}
+\toprule
+$g$&Poisson stream&one offer per group\\\midrule
+1&0.723077&0.729761\\
+2&0.722746&0.725680\\
+4&0.722663&0.724060\\
+8&0.722642&0.723325\\\bottomrule
+\end{tabular}
+\end{center}
+The sure offer behaves in the opposite way: spreading it over many offers at the same price makes that price always available. The hard instances therefore concentrate the lowest payoff in one offer and spread everything above it.
+
+\smallhead{One distinguished offer with a random law}
+For a fixed policy, the probability of taking something among the best $p$ units of stream rank (counting the labelled offer when $\zeta\le p$) is linear in the law $\Lambda$ of $\zeta$, and so is the prophet's probability $1-\ee^{-p}\Lambda(p,\infty]$. With acceptance flows constant on time steps and uniform on rank cells, the best guarantee is the value of a linear programme. Using $30$ to $60$ time steps and a second-order rule for the capacity constraints, these values are estimates; at the same resolution a point mass at $\zeta=0.4$ gives $0.72257$ to $0.72261$, slightly below the certified $0.72263$, which indicates the size of the discretisation error.
+\begin{center}\small
+\begin{tabular}{lc}
+\toprule
+law of $\zeta$&guarantee (estimate)\\\midrule
+$0.40$ or $0.42$, equally likely&0.72295\\
+$0.36$ or $0.44$, equally likely&0.72393\\
+$0.2$ or $0.6$, equally likely&0.72815\\
+$0.1$ or $1.0$, equally likely&0.73237\\
+$0.4$ with probability $0.9$, otherwise absent&0.72433\\\bottomrule
+\end{tabular}
+\end{center}
+Every mixed law tried is easier than the worst point mass, and the margin grows with the spread. Two simpler proof strategies fail: if the rank is hidden and one pre-arrival policy must succeed for each of twelve ranks separately, the value falls to $0.679$; if one pre-arrival policy must serve every law with a given mean of $\ee^{-\zeta}$, it falls to $0.709$. With the first two moments of $\ee^{-\zeta}$ fixed the loss almost disappears (seven slices on a grid of sixteen ranks give $0.72258$ to $0.73172$). Section~\ref{sec:one} uses neither route; it lets the policy depend on the law through one sample.
+
+\section{Guidance for practitioners}\label{sec:practice}
+
+\goal{This section translates the results into statements an algorithm designer or market designer can use.}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \emph{No random-order policy can promise more than $72.27\%$ of the expected maximum} in the worst case, even with full knowledge of the distributions and of who is making each offer. A guarantee above that would contradict Theorem~\ref{thm:upper}.
+\item \emph{The hard case is a safe offer among many long shots.} If one offer is guaranteed and all others are individually unlikely to beat it, the two-state schedule of Section~\ref{sec:cert} earns at least $72.26\%$; it is close to optimal and needs only two rank cutoffs that change over time and a time after which the safe offer is accepted (Figure~\ref{fig:schedule}). With each competitor beating the safe offer with probability at most $1\%$, the guarantee is at least $71.9\%$ (Theorem~\ref{thm:transfer}).
+\item \emph{Use ranks, not payoffs.} The schedules are stated in terms of the expected number of better offers still possible, which makes one schedule valid for every payoff scale.
+\item \emph{One sample of an uncertain special offer is enough for $71.3\%$} in the model with one distinguished offer and a stream of small ones (Theorem~\ref{thm:one}).
+\item \emph{Expect at most about $0.02$ to $0.035$ of improvement} over current algorithms for the general problem; the size depends on which lower bound one trusts (Figure~\ref{fig:bounds}).
+\end{itemize}
+
+\section{Limitations}\label{sec:limits}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item The constant $C$ is not determined. The lower bound $0.72263$ applies to the one-sure-offer family only, and the conjecture $C=\CP$ rests on floating-point searches from structured starting points.
+\item All lower bounds assume that the decision maker sees identities and, in Theorem~\ref{thm:transfer}, knows the number of offers. The upper bound holds also without identities.
+\item The transfer to finite competitors loses the factor $(1-\ee^{-\delta})/\delta$, which is poor when one competitor carries much of the upper ranks.
+\item Theorem~\ref{thm:one} rests on a computation over a tabulated policy; its constant is limited by the table and by the cell resolution of the check.
+\item The computer-assisted parts are replayable but have not been independently audited outside this work, and no part is formalised in a proof assistant. The manuscript has not been peer reviewed.
+\end{itemize}
+
+\section{Summary in plain English}\label{sec:summary}
+
+When offers for a single item arrive in random order and each must be accepted or refused on the spot, the best possible strategy earns, in the worst case, somewhere between about $69\%$ and $72.27\%$ of what someone who could see all offers would earn. We lower the top of that range from $72.35\%$ to $72.27\%$ with a market containing one guaranteed bid and many rare better bids, and we show that markets of this kind cannot push the figure below $72.26\%$. We prove the second statement by writing down a strategy and checking it with exact computer arithmetic. We also show how strategies for simplified markets carry over to real ones, and how the general question reduces to markets with a few special bidders. We think, but cannot prove, that the true worst case is about $72.26\%$.
+
+\appendix
+
+\section{Formulas used by the schedule certificate}\label{app:formulas}
+
+\goal{Reading guide: this appendix lists the closed-form step solutions used by \code{verify.py}; it is needed only to audit the code.}
+
+Each row contains $10^9L$, $10^9P$ and a list of steps $(10^{12}t_{\rm end},i,j,d)$. On a step starting at time $t$ with length $y$, cutoffs $q=ih$, $r=jh$ and starting states $U,V$, put $\mathcal I(x)=\int_0^y\ee^{-xs}\dd s$ and $\mathcal J(x)=\int_0^ys\ee^{-xs}\dd s$ (equal to $y$ and $y^2/2$ at $x=0$). Add $U[(1-t)\mathcal I(q)-\mathcal J(q)]$ to the mass of cutoff index $i$ and $V\mathcal I(r)+dU(\mathcal I(q)-\mathcal I(r))/(r-q)$ to that of index $j$; then update $U\leftarrow U\ee^{-qy}$ and $V\leftarrow V\ee^{-ry}+dU(\ee^{-qy}-\ee^{-ry})/(r-q)$. For $r=q$ the two divided differences become $\mathcal J(q)$ and $y\ee^{-qy}$. These are the integrated and terminal solutions of \eqref{eq:state}. With final masses $m_i$, $H(p)=\sum_im_i\min(ih,p)$. On $p=ih+x$, $0\le x\le h$, with $w=\gamma\ee^{-ih}$, the gap is at least
+\[
+H(ih)-\gamma+w+\Big(\sum_{j>i}m_j-w\Big)x+\tfrac12w(1-h/3)x^2 ,
+\]
+by $\ee^{-x}\ge1-x+\tfrac12x^2-\tfrac16x^3$. At $x=0$ on the first piece the constant term vanishes and the program requires a positive derivative.
+
+\section{The policy of Theorem~\ref{thm:one} and its rigorous check}\label{app:policy}
+
+\goal{Reading guide: the first part defines the policy exactly, so that the check has a precise object; the second part lists the error control in \code{verify3.c}. Neither is needed to follow the main text.}
+
+\smallhead{Data}
+The file \code{design3.npz} holds $54$ nodes $\nu_0<\dots<\nu_{52}<\nu_{53}=\infty$ (finite nodes from $0.002$ to $3.4$), the path $q^\circ$ on $40$ steps, and for each ordered pair of nodes $(\alpha,\beta)$ an acceptance probability $\mathrm{AC}_{\alpha\beta}$ and a post-arrival cutoff path $\mathrm{RC}_{\alpha\beta}(k)$, $k=0,\dots,39$, where the entry $10^{300}$ means ``the rank $\zeta$ itself''. All entries are binary64 numbers and are used exactly.
+
+\smallhead{Cells and caps}
+The $141$ cell ends are $0,0.002,\ldots,0.038$ (step $0.002$), $0.04,\ldots,0.99$ (step $0.01$), $1.0,\ldots,1.95$ (step $0.05$), $2.0,2.4,3.0,4.0,\infty$, each taken as the binary64 grid value of the check (they agree with the decimals to $10^{-12}$). A reference rank $r$ in cell $[e_f,e_{f+1})$ uses the cap $e_{f+1}$: the pre-arrival cutoff on step $k$ is $\min(q^\circ_k,e_{f+1})$. If the cap lies strictly between finite nodes $\nu_{\alpha-1}<e_{f+1}<\nu_\alpha$, the cap weight is the stored binary64 number $\theta_f=(e_{f+1}-\nu_{\alpha-1})/(\nu_\alpha-\nu_{\alpha-1})$ and the tabulated data are mixed as $(1-\theta_f)\cdot(\text{row }\alpha-1)+\theta_f\cdot(\text{row }\alpha)$; a cap equal to a node, below the first node, or at least the last finite node uses that single row (the last row for caps at or above $4$).
+
+\smallhead{Interpolation in the offer's rank}
+For the offer's rank $\zeta$, let $\nu'_\beta$ equal $\nu_\beta$ for finite nodes and $4$ for the last. For $\zeta<\nu'_0$ use node $0$ alone; for $\zeta\ge4$ use the last node alone; otherwise interpolate linearly in $\zeta$ between the two neighbouring nodes. The interpolation is applied to the acceptance probabilities and, entry by entry, to $\min(\mathrm{RC},\zeta)$, which gives the post-arrival cutoffs. The acceptance time $\tau$ is the unique time at which the probability of taking the offer, $\int_\tau^1U(t)\dd t$ with the pre-arrival survival $U$, equals the interpolated acceptance probability (or $\tau=0$ if that probability exceeds $\int_0^1U$).
+
+\smallhead{Error control in \code{verify3.c}}
+Every arithmetic operation is performed in binary64 round-to-nearest and its result moved outward by one unit in the last place, which is a valid enclosure because round-to-nearest is within half a unit. The exponential uses argument halving to $|r|\le1/16$, a Taylor polynomial of degree $13$ with remainder below $2\times10^{-28}$ and repeated squaring. The integrals $\int_0^y\ee^{-xs}\dd s$ and $\int_0^ys\ee^{-xs}\dd s$ are written as $y\chi_0(xy)$ and $y^2\chi_1(xy)$ with $\chi_n(t)=\int_0^1u^n\ee^{-tu}\dd u$, evaluated by its alternating series for $t\le1$ and by its recursion otherwise. The divided difference $(\ee^{-ay}-\ee^{-by})/(b-a)$ is written as $y\ee^{-\min(a,b)y}\chi_0(|b-a|y)$, and $(\mathcal I(a)-\mathcal I(b))/(b-a)$ as an alternating series in $|b-a|$ with remainder bound when $|b-a|y\le0.01$. The long sums over the $40$ time steps are computed in round-to-nearest from nonnegative lower bounds; each passes through fewer than $100$ rounded operations on nonnegative numbers, so its relative error is below $100\cdot2^{-53}<2^{-45}$, and multiplying by $1-2^{-45}$ gives a value below the exact sum. Lower bounds are stored as single-precision numbers rounded downwards, and the pairwise sums are formed exactly for sign. Complements such as $1-\theta$ are rounded down and then clamped at zero, which keeps them lower bounds because their exact values are nonnegative. The constant $0.713$ is enclosed by binary64 numbers bracketing $713/1000$. The driver rebuilds the library from the shipped source with the flags stated in the README and records the hashes of the source, the driver and the library in its log.
+
+{\small\begin{thebibliography}{99}
+\bibitem{ACK} Y. Azar, A. Chiplunkar and H. Kaplan. Prophet secretary: surpassing the $1-1/e$ barrier. \emph{Proceedings of the 2018 ACM Conference on Economics and Computation}, 2018. \doi{10.1145/3219166.3219182}.
+\bibitem{BC} A. Bubna and A. Chiplunkar. Prophet inequality: order selection beats random order. \emph{Proceedings of the 24th ACM Conference on Economics and Computation}, 2023. \doi{10.1145/3580507.3597687}.
+\bibitem{CHLT} Z. Chen, Z. Huang, D. Li and Z. G. Tang. Prophet secretary and matching: the significance of the largest item. \emph{Proceedings of the 2025 ACM-SIAM Symposium on Discrete Algorithms}, 2025. \doi{10.1137/1.9781611978322.42}.
+\bibitem{CSZ} J. Correa, R. Saona and B. Ziliotto. Prophet secretary through blind strategies. \emph{Mathematical Programming}, 2020. \doi{10.1007/s10107-020-01544-8}.
+\bibitem{CZ} A. Cristi and B. Ziliotto. Prophet inequalities require only a constant number of samples. \emph{Mathematical Programming}, 2026. \doi{10.1007/s10107-026-02437-y}.
+\bibitem{DG} P. D\"utting, E. Gergatsouli, R. Rezvan, Y. Teng and A. Tsigonias-Dimitriadis. Prophet secretary against the online optimal. \emph{Proceedings of the 24th ACM Conference on Economics and Computation}, 2023. \doi{10.1145/3580507.3597736}.
+\bibitem{E} H. Esfandiari, M. Hajiaghayi, V. Liaghat and M. Monemizadeh. Prophet secretary. \emph{SIAM Journal on Discrete Mathematics}, 2017. \doi{10.1137/15M1029394}.
+\bibitem{EP1} Anonymous. Sharp finite-market prophet inequalities for a single threshold. Evidence Press, 2026. \doi{10.5281/zenodo.24506643}.
+\bibitem{G} G. Giambartolomei, F. Mallmann-Trenn and R. Saona. Prophet inequalities: separating random order from order selection. Preprint, \arx{2304.04024} (version 6), Sections 3--4.
+\bibitem{H} E. Harb. New prophet inequalities via Poissonization and sharding. \emph{Proceedings of the 2025 ACM-SIAM Symposium on Discrete Algorithms}, 2025. \doi{10.1137/1.9781611978322.37}.
+\bibitem{Li} D. Li. Breaking 0.70 in prophet secretary using only the mean: a simple two-stage running-max algorithm and precommitted limits. Preprint, \arx{2611.40741}, 2026.
+\bibitem{LPPSS} A. Liu, R. Paes Leme, M. P\'al, J. Schneider and B. Sivan. Variable decomposition for prophet inequalities and optimal ordering. \emph{Proceedings of the 22nd ACM Conference on Economics and Computation}, 2021. \doi{10.1145/3465456.3467598}.
+\bibitem{PT} B. Peng and Z. G. Tang. Order selection prophet inequality: from threshold optimization to arrival time design. \emph{2022 IEEE 63rd Annual Symposium on Foundations of Computer Science}, 2022. \doi{10.1109/FOCS54457.2022.00023}.
+\end{thebibliography}}
+\end{document}

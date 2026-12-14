@@ -1,0 +1,182 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 14 December 2026 for 0.1.0-candidate from the internal domain review (14 December 2026), the rating-free review record, the claim binding and Section 1 of the paper. The Evidence Press catalogue (https://evidencepress.org/feed.json, checked 14 December 2026) holds one related release (fixed thresholds in finite markets), credited above. It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "Theorem 1: C < 0.722637, from one sure offer of 0.82221 and 250,000 identical rare competitors with 32 payoff levels and a jackpot (exact integer computation; computed quotient 0.7226367132)",
+   "unit": "statement",
+   "paperLocation": "abstract; Section 1; Theorem 1; Section 3; Table 3",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv abstract pages and API (listing for \"prophet secretary\" through 2026-12-01), the Crossref API, full texts of arXiv:2304.04024v6 and arXiv:2311.09141; the Evidence Press catalogue (feed.json, 14 December 2026); internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "upper bounds (hardness instances) for the prophet secretary constant; instances with one deterministic offer and many small offers; values of the constant for sure-offer plus Poisson-stream families"
+    }
+   ],
+   "closestPriorWork": "Giambartolomei, Mallmann-Trenn and Saona, arXiv:2304.04024 (one-level instance, upper bound 0.72349); earlier upper bounds 0.75 (Esfandiari et al.), 0.732 (Correa, Saona and Ziliotto), 0.7254 (Bubna and Chiplunkar)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "the domain review found no paper through 2026-12-01 with a smaller upper bound; the construction extends the one-level instance of Giambartolomei et al., who suggested more levels; about 5e-4 of the improvement comes from optimising one level and the limit, about 4e-4 from more levels; no priority claim"
+  },
+  {
+   "claim": "Theorem 2: for one sure offer and a Poisson stream (or individually rare competitors), 0.72263 <= C_P < 0.722637; a bound on C_P only, not on C",
+   "unit": "statement",
+   "paperLocation": "Theorem 2; Sections 4, 5 and 7",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv abstract pages and API (listing for \"prophet secretary\" through 2026-12-01), the Crossref API, full texts of arXiv:2304.04024v6 and arXiv:2311.09141; the Evidence Press catalogue (feed.json, 14 December 2026); internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "upper bounds (hardness instances) for the prophet secretary constant; instances with one deterministic offer and many small offers; values of the constant for sure-offer plus Poisson-stream families"
+    },
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv and Crossref; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "lower bounds for prophet secretary; variable decomposition into large and small offers; Poissonization; sample-based policies for one distinguished variable"
+    }
+   ],
+   "closestPriorWork": "Liu, Paes Leme, Pal, Schneider and Sivan (EC 2021: small-variable regime and variable decomposition); Giambartolomei et al. (limit of their instance)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "the domain review independently reproduced the limiting ratio 0.7226362 of the 32-level instance; no priority claim"
+  },
+  {
+   "claim": "Theorems 3-5: necessary and sufficient two-state schedule test; transfer to finite unequal competitors with loss factor (1 - e^-delta)/delta; hierarchy C_k^mix with error O(log(k+1)/(k+1))",
+   "unit": "statement",
+   "paperLocation": "Theorems 3, 4, 5; Sections 4, 6 and 8",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv and Crossref; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "lower bounds for prophet secretary; variable decomposition into large and small offers; Poissonization; sample-based policies for one distinguished variable"
+    }
+   ],
+   "closestPriorWork": "Liu et al. 2021 (decomposition into large and small variables); Cristi and Ziliotto (Step 2, small variables treated as i.i.d.); Harb 2025 (Poissonization)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the reduction idea is in the spirit of Liu et al. and Cristi and Ziliotto, credited in the paper; the explicit two-sided quantitative error and the Poisson-stream formulation are the contribution"
+  },
+  {
+   "claim": "Theorem 6 and Lemma 7: for one distinguished offer with an arbitrary law and a Poisson stream, a policy that first draws one sample of that offer guarantees 0.713 (outward-rounded interval arithmetic)",
+   "unit": "statement",
+   "paperLocation": "Theorem 6, Lemma 7, Section 9, Appendix B",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv and Crossref; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "lower bounds for prophet secretary; variable decomposition into large and small offers; Poissonization; sample-based policies for one distinguished variable"
+    }
+   ],
+   "closestPriorWork": "sample-based prophet policies (Cristi and Ziliotto, Mathematical Programming 2026)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "a lower bound for one model; it does not give a lower bound for C"
+  },
+  {
+   "claim": "Method: exact integer upper bounds on a monotone Bellman map with directed rounding; two-state cumulative schedules certified with python-flint ball arithmetic (110 and 180 bits); outward-rounded interval arithmetic in C for a tabulated policy",
+   "unit": "method",
+   "paperLocation": "Sections 3, 5, 9; Appendix B",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv and Crossref; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "computer-assisted proofs in prophet inequalities: exact integer Bellman bounds, ball or interval arithmetic certificates for stopping schedules"
+    }
+   ],
+   "closestPriorWork": "directed-rounding and interval or ball arithmetic are standard computer-assisted proof tools; Giambartolomei et al. evaluated their instance numerically",
+   "verdict": "partially-known-cited",
+   "verdictNote": "standard tools; their application to these schedules is the contribution"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "G. Giambartolomei, F. Mallmann-Trenn and R. Saona, Prophet inequalities: separating random order from order selection, arXiv:2304.04024 (version 6)",
+   "usedFor": "previous upper bound 0.72349 and its one-level instance; limiting ratio 0.7234860 reproduced",
+   "readWhat": "full text v6, Sections 3-4",
+   "evidenceLocator": "https://arxiv.org/abs/2304.04024",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "A. Cristi and B. Ziliotto, Prophet inequalities require only a constant number of samples, Mathematical Programming 2026",
+   "usedFor": "positioning of the hierarchy (Theorem 5) and the sample-based policy",
+   "readWhat": "full text (arXiv:2311.09141)",
+   "evidenceLocator": "https://doi.org/10.1007/s10107-026-02437-y",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "D. Li, Breaking 0.70 in prophet secretary using only the mean, arXiv:2611.40741 (v1)",
+   "usedFor": "the preprint lower bound 0.7005 stated in Figure 1",
+   "readWhat": "abstract page and main claim",
+   "evidenceLocator": "https://arxiv.org/abs/2611.40741",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "Anonymous, Sharp finite-market prophet inequalities for a single threshold, Evidence Press 0.1.0-candidate, 2026",
+   "usedFor": "related setting (fixed thresholds); no overlap",
+   "readWhat": "release page and paper",
+   "evidenceLocator": "https://doi.org/10.5281/zenodo.24506643",
+   "date": "2026-12-14"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "The value of C is not determined; the bracket of Theorem 2 concerns one family of instances",
+   "closingQuestion": "Is some instance of a different shape harder than the sure-offer family (is C < C_P)?",
+   "triedOrSearched": "floating-point searches over several labelled offers, lumping, shapes and LP relaxations (Section 10)",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated as Conjecture 8 with numerical evidence only",
+   "whyNotClosedNow": "a proof of C = C_P would need a new argument"
+  },
+  {
+   "limitation": "The Section 10 searches are exploratory: coarse resolution, structured starts, no random unstructured restarts",
+   "closingQuestion": "Would random restarts or finer resolution find a harder instance?",
+   "triedOrSearched": "LP discretisation error quantified against the point mass (0.72257-0.72261 versus the certified 0.72263)",
+   "estimatedCost": "days of computation",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "listed as a limitation in the paper",
+   "whyNotClosedNow": "not load-bearing for any theorem"
+  },
+  {
+   "limitation": "Computer-assisted parts (Theorems 1, 2 and 6) are not formalised in a proof assistant",
+   "closingQuestion": "Can the certificates be formalised or reimplemented independently?",
+   "triedOrSearched": "second integration at 180 bits (crosscheck.py), a 40-digit evaluation of the finite instance, and an earlier binary64 check of Theorem 6 that agrees to four digits",
+   "estimatedCost": "weeks",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated on every public surface",
+   "whyNotClosedNow": "formalisation is outside this release"
+  },
+  {
+   "limitation": "The lower bounds assume identities are seen on arrival (Theorem 4 also uses the number of offers)",
+   "closingQuestion": "Do the lower bounds hold without identities?",
+   "triedOrSearched": "the upper bound is shown to hold without identities",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated in the discussion of Theorem 4 and in the limitations",
+   "whyNotClosedNow": "separate analysis needed"
+  },
+  {
+   "limitation": "Not peer reviewed; internal checks were AI-assisted",
+   "closingQuestion": "Can a specialist referee confirm the proofs and certificates?",
+   "triedOrSearched": "five internal AI-assisted readings, two adversarial audits and replays of every certificate",
+   "estimatedCost": "weeks of specialist reading",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs external refereeing",
+   "whyNotClosedNow": "external review is outside this release"
+  }
+ ],
+ "extensionScout": {
+  "by": "review lead, with the internal AI-assisted review",
+  "date": "2026-12-14",
+  "proposals": [
+   "separate how much of the improvement comes from more payoff levels",
+   "make the Theorem 6 check rigorous rather than binary64",
+   "position the hierarchy against variable decomposition"
+  ],
+  "actions": [
+   "the optimised one-level instance (0.723024) was computed and the split of the improvement stated",
+   "verify3.c rewritten with outward-rounded interval arithmetic and rerun (PASS at 0.713, FAIL at 0.7138)",
+   "related-work paragraph and Figure 1 added with the refereed and preprint bounds"
+  ]
+ }
+}
